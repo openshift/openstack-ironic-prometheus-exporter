@@ -14,17 +14,29 @@ import json
 import os
 
 import fixtures
+from oslo_config import cfg
 import oslo_messaging
-from oslo_messaging.tests import utils as test_utils
+from oslo_messaging import conffixture
+from oslotest import base
 
 import ironic_prometheus_exporter
 from ironic_prometheus_exporter.messaging import PrometheusFileDriver
 
 
-class TestPrometheusFileNotifier(test_utils.BaseTestCase):
+class TestPrometheusFileNotifier(base.BaseTestCase):
 
     def setUp(self):
         super(TestPrometheusFileNotifier, self).setUp()
+        self.conf = cfg.ConfigOpts()
+        ironic_prometheus_exporter.messaging.register_opts(self.conf)
+        messaging_conf = self.useFixture(
+            conffixture.ConfFixture(self.conf))
+        messaging_conf.transport_url = 'fake:/'
+
+    def config(self, **kw):
+        group = kw.pop('group', None)
+        for key, value in kw.items():
+            self.conf.set_override(key, value, group)
 
     def test_instantiate(self):
         temp_dir = self.useFixture(fixtures.TempDir()).path

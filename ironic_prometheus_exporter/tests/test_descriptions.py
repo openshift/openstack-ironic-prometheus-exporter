@@ -10,12 +10,12 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 
-from oslo_messaging.tests import utils as test_utils
+import unittest
 
 from ironic_prometheus_exporter.parsers import descriptions
 
 
-class TestMetricsDescriptions(test_utils.BaseTestCase):
+class TestMetricsDescriptions(unittest.TestCase):
 
     def test_good_source_good_metrics(self):
         desc = descriptions.get_metric_description(
